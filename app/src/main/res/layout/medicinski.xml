@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="400dp"
+    android:layout_height="195dp"
+    android:layout_marginTop="4dp"
+    android:layout_marginBottom="4dp"
+    android:background="#73CD77"
+    android:backgroundTint="#73CD77"
+    android:paddingTop="8dp"
+    android:paddingBottom="8dp"
+    app:cardCornerRadius="15dp"
+    tools:layout_editor_absoluteX="-1dp"
+    tools:layout_editor_absoluteY="1dp">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#73CD77"
+        android:clipToPadding="true">
+
+        <ImageView
+            android:id="@+id/slikaItem"
+            android:layout_width="128dp"
+            android:layout_height="151dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@+id/view2"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:srcCompat="@drawable/biljke" />
+
+        <view
+            android:id="@+id/view2"
+            class="androidx.viewpager.widget.ViewPager"
+            android:layout_width="213dp"
+            android:layout_height="154dp"
+            android:visibility="invisible"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@+id/slikaItem"
+            app:layout_constraintTop_toTopOf="parent"
+            tools:visibility="invisible" />
+
+        <TextView
+            android:id="@+id/nazivItem"
+            android:layout_width="213dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="#5EBD62"
+            android:elegantTextHeight="true"
+            android:ellipsize="start"
+            android:fontFamily="@font/delius"
+            android:maxLines="4"
+            android:text="Naziv biljke"
+            android:textAppearance="@style/TextAppearance.AppCompat.Body1"
+            android:textColor="#121111"
+            android:textSize="14sp"
+            android:textStyle="bold|italic"
+            app:layout_constraintBottom_toTopOf="@+id/upozorenjeItem"
+            app:layout_constraintEnd_toEndOf="@+id/view2"
+            app:layout_constraintStart_toStartOf="@+id/view2"
+            app:layout_constraintTop_toTopOf="@+id/view2" />
+
+        <TextView
+            android:id="@+id/upozorenjeItem"
+            android:layout_width="213dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="8dp"
+            android:background="#5EBD62"
+            android:elegantTextHeight="true"
+            android:ellipsize="start"
+            android:fontFamily="@font/delius"
+            android:maxLines="4"
+            android:text="Tekst upozorenja"
+            android:textAppearance="@style/TextAppearance.AppCompat.Body1"
+            android:textColor="#121111"
+            android:textSize="10sp"
+            app:layout_constraintBottom_toTopOf="@+id/view3"
+            app:layout_constraintEnd_toEndOf="@+id/view2"
+            app:layout_constraintStart_toStartOf="@+id/view2"
+            app:layout_constraintTop_toBottomOf="@+id/nazivItem" />
+
+        <view
+            android:id="@+id/view3"
+            class="androidx.viewpager.widget.ViewPager"
+            android:layout_width="213dp"
+            android:layout_height="47dp"
+            android:layout_marginStart="12dp"
+            android:layout_marginEnd="2dp"
+            android:layout_marginBottom="8dp"
+            android:visibility="invisible"
+            app:layout_constraintBottom_toBottomOf="@+id/view2"
+            app:layout_constraintEnd_toEndOf="@+id/view2"
+            app:layout_constraintHorizontal_bias="0.857"
+            app:layout_constraintStart_toStartOf="@+id/view2"
+            app:layout_constraintTop_toBottomOf="@+id/upozorenjeItem"
+            tools:visibility="invisible" />
+
+        <TextView
+            android:id="@+id/korist1Item"
+            android:layout_width="60dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
+            android:background="#5EBD62"
+            android:elegantTextHeight="true"
+            android:ellipsize="start"
+            android:fontFamily="@font/delius"
+            android:maxLines="4"
+            android:text="korist 1"
+            android:textAppearance="@style/TextAppearance.AppCompat.Body1"
+            android:textColor="#121111"
+            android:textSize="10sp"
+            app:layout_constraintBottom_toBottomOf="@+id/view3"
+            app:layout_constraintEnd_toStartOf="@+id/korist2Item"
+            app:layout_constraintHorizontal_bias="0.0"
+            app:layout_constraintStart_toStartOf="@+id/view3"
+            app:layout_constraintTop_toTopOf="@+id/view3" />
+
+        <TextView
+            android:id="@+id/korist2Item"
+            android:layout_width="60dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_marginEnd="8dp"
+            android:background="#5EBD62"
+            android:elegantTextHeight="true"
+            android:ellipsize="start"
+            android:fontFamily="@font/delius"
+            android:maxLines="4"
+            android:text="korist 2"
+            android:textAppearance="@style/TextAppearance.AppCompat.Body1"
+            android:textColor="#121111"
+            android:textSize="10sp"
+            app:layout_constraintBottom_toBottomOf="@+id/view3"
+            app:layout_constraintEnd_toStartOf="@+id/korist3Item"
+            app:layout_constraintStart_toEndOf="@+id/korist1Item"
+            app:layout_constraintTop_toTopOf="@+id/view3" />
+
+        <TextView
+            android:id="@+id/korist3Item"
+            android:layout_width="60dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:background="#5EBD62"
+            android:elegantTextHeight="true"
+            android:ellipsize="start"
+            android:fontFamily="@font/delius"
+            android:maxLines="4"
+            android:text="korist 3"
+            android:textAppearance="@style/TextAppearance.AppCompat.Body1"
+            android:textColor="#121111"
+            android:textSize="10sp"
+            app:layout_constraintBottom_toBottomOf="@+id/view3"
+            app:layout_constraintEnd_toEndOf="@+id/view3"
+            app:layout_constraintStart_toEndOf="@+id/korist2Item"
+            app:layout_constraintTop_toTopOf="@+id/view3" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</androidx.cardview.widget.CardView>

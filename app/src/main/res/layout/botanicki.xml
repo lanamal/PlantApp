@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="400dp"
+    android:layout_height="195dp"
+    android:layout_centerInParent="false"
+    android:layout_centerHorizontal="false"
+    android:layout_centerVertical="false"
+    android:layout_marginTop="4dp"
+    android:layout_marginBottom="4dp"
+    android:background="#73CD77"
+    android:backgroundTint="#73CD77"
+    android:clickable="false"
+    android:paddingTop="8dp"
+    android:paddingBottom="8dp"
+    app:cardCornerRadius="15dp">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#73CD77"
+        android:clipToPadding="true">
+
+        <ImageView
+            android:id="@+id/slikaItem"
+            android:layout_width="128dp"
+            android:layout_height="151dp"
+            android:adjustViewBounds="false"
+            android:cropToPadding="false"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@+id/view"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:srcCompat="@drawable/biljke" />
+
+        <view
+            android:id="@+id/view"
+            class="androidx.viewpager.widget.ViewPager"
+            android:layout_width="213dp"
+            android:layout_height="154dp"
+            android:visibility="invisible"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@+id/slikaItem"
+            app:layout_constraintTop_toTopOf="parent"
+            tools:visibility="invisible" />
+
+        <TextView
+            android:id="@+id/nazivItem"
+            android:layout_width="213dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="4dp"
+            android:background="#5EBD62"
+            android:elegantTextHeight="true"
+            android:ellipsize="start"
+            android:maxLines="4"
+            android:fontFamily="@font/delius"
+            android:text="Naziv biljke"
+            android:textAppearance="@style/TextAppearance.AppCompat.Body1"
+            android:textColor="#121111"
+            android:textSize="14sp"
+            android:textStyle="bold|italic"
+            app:layout_constraintBottom_toTopOf="@+id/porodicaItem"
+            app:layout_constraintEnd_toEndOf="@+id/view"
+            app:layout_constraintStart_toStartOf="@+id/view"
+            app:layout_constraintTop_toTopOf="@+id/view" />
+
+        <TextView
+            android:id="@+id/porodicaItem"
+            android:layout_width="213dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="4dp"
+            android:background="#5EBD62"
+            android:elegantTextHeight="true"
+            android:ellipsize="start"
+            android:fontFamily="@font/delius"
+            android:maxLines="4"
+            android:text="Porodica"
+            android:textAppearance="@style/TextAppearance.AppCompat.Body1"
+            android:textColor="#121111"
+            android:textSize="12sp"
+            app:layout_constraintBottom_toTopOf="@+id/klimatskiTipItem"
+            app:layout_constraintEnd_toEndOf="@+id/view"
+            app:layout_constraintHorizontal_bias="0.0"
+            app:layout_constraintStart_toStartOf="@+id/view"
+            app:layout_constraintTop_toBottomOf="@+id/nazivItem" />
+
+        <TextView
+            android:id="@+id/klimatskiTipItem"
+            android:layout_width="213dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="4dp"
+            android:background="#5EBD62"
+            android:elegantTextHeight="true"
+            android:ellipsize="start"
+            android:maxLines="4"
+            android:fontFamily="@font/delius"
+            android:text="Prvi klimatski tip"
+            android:textAppearance="@style/TextAppearance.AppCompat.Body1"
+            android:textColor="#121111"
+            android:textSize="12sp"
+            app:layout_constraintBottom_toTopOf="@+id/zemljisniTipItem"
+            app:layout_constraintEnd_toEndOf="@+id/view"
+            app:layout_constraintHorizontal_bias="0.0"
+            app:layout_constraintStart_toStartOf="@+id/view"
+            app:layout_constraintTop_toBottomOf="@+id/porodicaItem" />
+
+        <TextView
+            android:id="@+id/zemljisniTipItem"
+            android:layout_width="213dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="8dp"
+            android:background="#5EBD62"
+            android:elegantTextHeight="true"
+            android:ellipsize="start"
+            android:maxLines="4"
+            android:fontFamily="@font/delius"
+            android:text="Prvi tip zemljišta"
+            android:textAppearance="@style/TextAppearance.AppCompat.Body1"
+            android:textColor="#121111"
+            android:textSize="12sp"
+            app:layout_constraintBottom_toBottomOf="@+id/view"
+            app:layout_constraintEnd_toEndOf="@+id/view"
+            app:layout_constraintHorizontal_bias="0.0"
+            app:layout_constraintStart_toStartOf="@+id/view"
+            app:layout_constraintTop_toBottomOf="@+id/klimatskiTipItem" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</androidx.cardview.widget.CardView>

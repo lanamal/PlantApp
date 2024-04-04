@@ -1,10 +1,11 @@
 package com.example.projekat
 
+import android.annotation.SuppressLint
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 
-class BiljkaAdapterBotanicki(val biljke: List<Biljka>) :
+class BiljkaAdapterBotanicki(var biljke: List<Biljka>) :
     RecyclerView.Adapter<BiljkaViewHolderBotanicki>() {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): BiljkaViewHolderBotanicki {
@@ -18,4 +19,10 @@ class BiljkaAdapterBotanicki(val biljke: List<Biljka>) :
     }
 
     override fun getItemCount(): Int = biljke.size
+
+    @SuppressLint("NotifyDataSetChanged")
+    fun postaviBiljke(biljke: List<Biljka>) {
+        this.biljke = biljke
+        notifyDataSetChanged()
+    }
 }

@@ -16,6 +16,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var adapterKuharski: BiljkaAdapterKuharski
     private lateinit var adapterMedicinski: BiljkaAdapterMedicinski
     private lateinit var originalBiljke: List<Biljka>
+    private lateinit var filtriraneBiljke: List<Biljka>
     private var moda: String = "Medicinski"
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -30,6 +31,7 @@ class MainActivity : AppCompatActivity() {
         adapterMedicinski = BiljkaAdapterMedicinski(BiljkeData.biljke)
 
         originalBiljke = BiljkeData.biljke.toList()
+        filtriraneBiljke = originalBiljke.toList()
 
         recyclerView.adapter = adapterMedicinski
 
@@ -71,20 +73,8 @@ class MainActivity : AppCompatActivity() {
 
         val resetBtn: Button = findViewById(R.id.resetBtn)
         resetBtn.setOnClickListener {
-            when (moda) {
-                "Medicinski" -> {
-                    adapterMedicinski = BiljkaAdapterMedicinski(originalBiljke)
-                    recyclerView.adapter = adapterMedicinski
-                }
-                "Kuharski" -> {
-                    adapterKuharski = BiljkaAdapterKuharski(originalBiljke)
-                    recyclerView.adapter = adapterKuharski
-                }
-                "Botanički" -> {
-                    adapterBotanicki = BiljkaAdapterBotanicki(originalBiljke)
-                    recyclerView.adapter = adapterBotanicki
-                }
-            }
+            filtriraneBiljke = originalBiljke.toList()
+            refreshRecyclerView()
         }
         refreshRecyclerView()
     }
@@ -92,35 +82,34 @@ class MainActivity : AppCompatActivity() {
     private fun refreshRecyclerView() {
         when (moda) {
             "Botanički" -> {
+                adapterBotanicki.postaviBiljke(filtriraneBiljke)
                 recyclerView.adapter = adapterBotanicki
             }
             "Kuharski" -> {
+                adapterKuharski.postaviBiljke(filtriraneBiljke)
                 recyclerView.adapter = adapterKuharski
             }
             else -> {
+                adapterMedicinski.postaviBiljke(filtriraneBiljke)
                 recyclerView.adapter = adapterMedicinski
             }
         }
     }
 
     private fun filterBiljke(biljka: Biljka) {
-        when (moda) {
+        filtriraneBiljke = when (moda) {
             "Medicinski" -> {
-                val filteredList = BiljkeData.biljke.filter { it.medicinskeKoristi.intersect(biljka.medicinskeKoristi).isNotEmpty() }
-                adapterMedicinski = BiljkaAdapterMedicinski(filteredList)
-                recyclerView.adapter = adapterMedicinski
+                originalBiljke.filter { it.medicinskeKoristi.intersect(biljka.medicinskeKoristi).isNotEmpty() }
             }
             "Kuharski" -> {
-                val filteredList = BiljkeData.biljke.filter { it.profilOkusa == biljka.profilOkusa || it.jela.intersect(biljka.jela).isNotEmpty() }
-                adapterKuharski = BiljkaAdapterKuharski(filteredList)
-                recyclerView.adapter = adapterKuharski
+                originalBiljke.filter { it.profilOkusa == biljka.profilOkusa || it.jela.intersect(biljka.jela).isNotEmpty() }
             }
             "Botanički" -> {
-                val filteredList = BiljkeData.biljke.filter { it.porodica == biljka.porodica && it.klimatskiTipovi.intersect(biljka.klimatskiTipovi).isNotEmpty() && it.zemljisniTipovi.intersect(biljka.zemljisniTipovi).isNotEmpty() }
-                adapterBotanicki = BiljkaAdapterBotanicki(filteredList)
-                recyclerView.adapter = adapterBotanicki
+                originalBiljke.filter { it.porodica == biljka.porodica && it.klimatskiTipovi.intersect(biljka.klimatskiTipovi).isNotEmpty() && it.zemljisniTipovi.intersect(biljka.zemljisniTipovi).isNotEmpty() }
             }
+            else -> originalBiljke
         }
+        refreshRecyclerView()
     }
 }
 

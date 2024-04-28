@@ -1,5 +1,6 @@
 package com.example.projekat
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.AdapterView
@@ -12,25 +13,28 @@ import androidx.recyclerview.widget.RecyclerView
 
 class MainActivity : AppCompatActivity() {
     private lateinit var recyclerView: RecyclerView
+    private lateinit var biljkeData: BiljkeData
     private lateinit var adapterBotanicki: BiljkaAdapterBotanicki
     private lateinit var adapterKuharski: BiljkaAdapterKuharski
     private lateinit var adapterMedicinski: BiljkaAdapterMedicinski
-    private lateinit var originalBiljke: List<Biljka>
+    private var originalBiljke: List<Biljka> = listOf()
     private lateinit var filtriraneBiljke: List<Biljka>
     private var moda: String = "Medicinski"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+        biljkeData = BiljkeData.getInstance()
 
         recyclerView = findViewById(R.id.biljkeRV)
         recyclerView.layoutManager = LinearLayoutManager(this)
 
-        adapterBotanicki = BiljkaAdapterBotanicki(BiljkeData.biljke)
-        adapterKuharski = BiljkaAdapterKuharski(BiljkeData.biljke)
-        adapterMedicinski = BiljkaAdapterMedicinski(BiljkeData.biljke)
+        originalBiljke = biljkeData.dobaviBiljke()
 
-        originalBiljke = BiljkeData.biljke.toList()
+        adapterBotanicki = BiljkaAdapterBotanicki(originalBiljke)
+        adapterKuharski = BiljkaAdapterKuharski(originalBiljke)
+        adapterMedicinski = BiljkaAdapterMedicinski(originalBiljke)
+
         filtriraneBiljke = originalBiljke.toList()
 
         recyclerView.adapter = adapterMedicinski
@@ -73,13 +77,21 @@ class MainActivity : AppCompatActivity() {
 
         val resetBtn: Button = findViewById(R.id.resetBtn)
         resetBtn.setOnClickListener {
+            originalBiljke = biljkeData.dobaviBiljke()
             filtriraneBiljke = originalBiljke.toList()
             refreshRecyclerView()
         }
+
+        val novaBiljkaBtn: Button = findViewById(R.id.novaBiljkaBtn)
+        novaBiljkaBtn.setOnClickListener {
+            val intent = Intent(this, NovaBiljkaActivity::class.java)
+            startActivity(intent)
+        }
+
         refreshRecyclerView()
     }
 
-    private fun refreshRecyclerView() {
+    fun refreshRecyclerView() {
         when (moda) {
             "Botanički" -> {
                 adapterBotanicki.postaviBiljke(filtriraneBiljke)
@@ -95,7 +107,6 @@ class MainActivity : AppCompatActivity() {
             }
         }
     }
-
     private fun filterBiljke(biljka: Biljka) {
         filtriraneBiljke = when (moda) {
             "Medicinski" -> {
@@ -109,6 +120,12 @@ class MainActivity : AppCompatActivity() {
             }
             else -> originalBiljke
         }
+        refreshRecyclerView()
+    }
+    override fun onResume() {
+        super.onResume()
+        originalBiljke = biljkeData.dobaviBiljke()
+        filtriraneBiljke = originalBiljke.toList()
         refreshRecyclerView()
     }
 }

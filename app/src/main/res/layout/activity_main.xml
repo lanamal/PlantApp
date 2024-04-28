@@ -13,7 +13,6 @@
         android:layout_width="227dp"
         android:layout_height="38dp"
         android:layout_alignParentTop="true"
-        android:layout_marginTop="8dp"
         android:background="#D6D4D4"
         android:entries="@array/modovi"
         android:prompt="@string/odaberi_mod"
@@ -41,19 +40,38 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toEndOf="@+id/modSpinner"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.49"
+        app:layout_constraintVertical_bias="0.492"
         tools:ignore="MissingConstraints" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/biljkeRV"
         android:layout_width="403dp"
-        android:layout_height="640dp"
+        android:layout_height="580dp"
         android:layout_below="@id/modSpinner"
         android:background="#43A047"
-        app:layout_constraintBottom_toBottomOf="parent"
+        android:clipToPadding="false"
+        app:layout_constraintBottom_toTopOf="@+id/novaBiljkaBtn"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/modSpinner"
         tools:ignore="MissingConstraints" />
+
+    <Button
+        android:id="@+id/novaBiljkaBtn"
+        android:layout_width="150dp"
+        android:layout_height="55dp"
+        android:layout_alignParentTop="true"
+        android:layout_alignParentEnd="true"
+        android:layout_marginStart="8dp"
+        android:layout_marginEnd="8dp"
+        android:background="@color/moja_zelena"
+        android:text="Dodaj biljku"
+        android:textAppearance="@style/TextAppearance.AppCompat.Body2"
+        android:textColor="#B7BFB7"
+        app:cornerRadius="20dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/biljkeRV" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

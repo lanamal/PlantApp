@@ -1,7 +1,21 @@
 package com.example.projekat
 
 object BiljkeData {
-    val biljke = listOf(
+    private var instance: BiljkeData? = null
+    fun getInstance(): BiljkeData {
+        if(instance == null) {
+            instance = BiljkeData
+        }
+        return instance!!
+    }
+    fun dobaviBiljke(): List<Biljka> {
+        return biljke.toList()
+    }
+    fun dodajBiljku(biljka: Biljka) {
+        biljke.add(biljka)
+    }
+
+    val biljke = mutableListOf(
         Biljka(
             naziv = "Bosiljak (Ocimum basilicum)",
             porodica = "Lamiaceae (usnate)",

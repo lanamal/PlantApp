@@ -18,6 +18,9 @@ android {
     }
 
     buildTypes {
+        debug {
+            buildConfigField("String", "TREFLE_API_KEY", project.properties["TREFLE_API_KEY"].toString())
+        }
         release {
             isMinifyEnabled = false
             proguardFiles(
@@ -36,10 +39,12 @@ android {
     testOptions {
         animationsDisabled = true
     }
+    buildFeatures {
+        buildConfig = true
+    }
 }
 
 dependencies {
-
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.material)
@@ -50,4 +55,14 @@ dependencies {
     androidTestImplementation(libs.androidx.espresso.core)
     //noinspection UseTomlInstead
     androidTestImplementation("androidx.test.espresso:espresso-contrib:3.5.1")
+    implementation("com.squareup.retrofit2:retrofit:+")
+    implementation("com.squareup.retrofit2:converter-gson:+")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.6.4")
+    implementation ("com.squareup.retrofit2:retrofit:2.9.0")
+    implementation ("com.squareup.retrofit2:converter-gson:2.9.0")
+    implementation ("com.squareup.okhttp3:logging-interceptor:4.9.3")
+    implementation ("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.6.4")
+    testImplementation ("org.assertj:assertj-core:3.22.0")
+    implementation("com.github.bumptech.glide:glide:5.0.0-rc01")
+    annotationProcessor("com.github.bumptech.glide:compiler:4.16.0")
 }

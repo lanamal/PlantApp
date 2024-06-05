@@ -6,12 +6,19 @@ import android.view.View
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.Button
+import android.widget.EditText
 import android.widget.Spinner
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlin.coroutines.CoroutineContext
 
-class MainActivity : AppCompatActivity() {
+class MainActivity : AppCompatActivity(), CoroutineScope {
     private lateinit var recyclerView: RecyclerView
     private lateinit var biljkeData: BiljkeData
     private lateinit var adapterBotanicki: BiljkaAdapterBotanicki
@@ -20,20 +27,32 @@ class MainActivity : AppCompatActivity() {
     private var originalBiljke: List<Biljka> = listOf()
     private lateinit var filtriraneBiljke: List<Biljka>
     private var moda: String = "Medicinski"
+    private lateinit var trefleDAO: TrefleDAO
+    private lateinit var pretragaET: EditText
+    private lateinit var bojaSPIN: Spinner
+    private lateinit var brzaPretraga: Button
+    private lateinit var odabranaBoja: String
 
+    private val job = Job()
+    override val coroutineContext: CoroutineContext
+        get() = Dispatchers.Main + job
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
         biljkeData = BiljkeData.getInstance()
+        trefleDAO = TrefleDAO(this)
 
         recyclerView = findViewById(R.id.biljkeRV)
         recyclerView.layoutManager = LinearLayoutManager(this)
+        pretragaET = findViewById(R.id.pretragaET)
+        bojaSPIN = findViewById(R.id.bojaSPIN)
+        brzaPretraga = findViewById(R.id.brzaPretraga)
 
         originalBiljke = biljkeData.dobaviBiljke()
 
-        adapterBotanicki = BiljkaAdapterBotanicki(originalBiljke)
-        adapterKuharski = BiljkaAdapterKuharski(originalBiljke)
-        adapterMedicinski = BiljkaAdapterMedicinski(originalBiljke)
+        adapterBotanicki = BiljkaAdapterBotanicki(originalBiljke, trefleDAO)
+        adapterKuharski = BiljkaAdapterKuharski(originalBiljke, trefleDAO)
+        adapterMedicinski = BiljkaAdapterMedicinski(originalBiljke, trefleDAO)
 
         filtriraneBiljke = originalBiljke.toList()
 
@@ -51,13 +70,34 @@ class MainActivity : AppCompatActivity() {
 
         spinner.setSelection(0)
 
+        ArrayAdapter.createFromResource(
+            this,
+            R.array.boje,
+            android.R.layout.simple_spinner_item
+        ).also { adapter ->
+            adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+            bojaSPIN.adapter = adapter
+        }
+
+        bojaSPIN.setSelection(0)
+
         spinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>, view: View?, position: Int, id: Long) {
                 moda = parent.getItemAtPosition(position) as String
                 refreshRecyclerView()
+                handleVisibility()
             }
 
             override fun onNothingSelected(parent: AdapterView<*>) {
+                //nije potrebno ovdje
+            }
+        }
+
+        bojaSPIN.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                odabranaBoja = parent?.getItemAtPosition(position).toString()
+            }
+            override fun onNothingSelected(parent: AdapterView<*>?) {
                 //nije potrebno ovdje
             }
         }
@@ -79,6 +119,7 @@ class MainActivity : AppCompatActivity() {
         resetBtn.setOnClickListener {
             originalBiljke = biljkeData.dobaviBiljke()
             filtriraneBiljke = originalBiljke.toList()
+            spinner.setSelection(0)
             refreshRecyclerView()
         }
 
@@ -86,6 +127,20 @@ class MainActivity : AppCompatActivity() {
         novaBiljkaBtn.setOnClickListener {
             val intent = Intent(this, NovaBiljkaActivity::class.java)
             startActivity(intent)
+        }
+
+        brzaPretraga.setOnClickListener {
+            val flowerColor = bojaSPIN.selectedItem.toString()
+            val searchString = pretragaET.text.toString()
+            if (searchString.isNotEmpty() && flowerColor != "color") {
+                launch {
+                    val biljke = withContext(Dispatchers.IO) {
+                        trefleDAO.getPlantsWithFlowerColor(flowerColor, searchString)
+                    }
+                    adapterBotanicki = BiljkaAdapterBotanicki(biljke, trefleDAO)
+                    recyclerView.adapter = adapterBotanicki
+                }
+            }
         }
 
         refreshRecyclerView()
@@ -96,6 +151,7 @@ class MainActivity : AppCompatActivity() {
             "Botanički" -> {
                 adapterBotanicki.postaviBiljke(filtriraneBiljke)
                 recyclerView.adapter = adapterBotanicki
+                resetBotanickiUnos()
             }
             "Kuharski" -> {
                 adapterKuharski.postaviBiljke(filtriraneBiljke)
@@ -122,11 +178,25 @@ class MainActivity : AppCompatActivity() {
         }
         refreshRecyclerView()
     }
+    private fun handleVisibility() {
+        if (moda == "Medicinski" || moda == "Kuharski") {
+            pretragaET.visibility = View.GONE
+            bojaSPIN.visibility = View.GONE
+            brzaPretraga.visibility = View.GONE
+        } else {
+            pretragaET.visibility = View.VISIBLE
+            bojaSPIN.visibility = View.VISIBLE
+            brzaPretraga.visibility = View.VISIBLE
+        }
+    }
     override fun onResume() {
         super.onResume()
         originalBiljke = biljkeData.dobaviBiljke()
         filtriraneBiljke = originalBiljke.toList()
         refreshRecyclerView()
     }
+    private fun resetBotanickiUnos() {
+        pretragaET.text.clear()
+        bojaSPIN.setSelection(0)
+    }
 }
-

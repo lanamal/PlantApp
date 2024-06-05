@@ -12,8 +12,14 @@ import android.widget.ImageView
 import android.widget.ListView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlin.coroutines.CoroutineContext
 
-class NovaBiljkaActivity : AppCompatActivity() {
+class NovaBiljkaActivity : AppCompatActivity(), CoroutineScope {
     private lateinit var nazivET: EditText
     private lateinit var porodicaET: EditText
     private lateinit var medicinskoUpozorenjeET: EditText
@@ -29,16 +35,21 @@ class NovaBiljkaActivity : AppCompatActivity() {
     private lateinit var slikaIV: ImageView
     private lateinit var biljkeData: BiljkeData
     private val jelaList = mutableListOf<String>()
+    private lateinit var trefleDAO: TrefleDAO
 
     companion object {
         const val REQUEST_IMAGE_CAPTURE = 1
     }
+    private val job = Job()
+    override val coroutineContext: CoroutineContext
+        get() = Dispatchers.Main + job
 
     @SuppressLint("QueryPermissionsNeeded")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_dodaj_biljku)
         biljkeData = BiljkeData.getInstance()
+        trefleDAO = TrefleDAO(this)
 
         val uslikajBiljkuBtn: Button = findViewById(R.id.uslikajBiljkuBtn)
         uslikajBiljkuBtn.setOnClickListener {
@@ -57,7 +68,6 @@ class NovaBiljkaActivity : AppCompatActivity() {
         setupListViewAdapters()
         implementFunctionality()
     }
-
     private fun initViews() {
         nazivET = findViewById(R.id.nazivET)
         porodicaET = findViewById(R.id.porodicaET)
@@ -73,7 +83,6 @@ class NovaBiljkaActivity : AppCompatActivity() {
         uslikajBiljkuBtn = findViewById(R.id.uslikajBiljkuBtn)
         slikaIV = findViewById(R.id.slikaIV)
     }
-
     private fun kreirajNovuBiljku() {
         if (validateFields()) {
             val naziv = nazivET.text.toString()
@@ -95,12 +104,16 @@ class NovaBiljkaActivity : AppCompatActivity() {
                 selectedKlimatskiTip,
                 selectedZemljisniTip
             )
-
-            biljkeData.dodajBiljku(novaBiljka)
-            finish()
+            //dodatak za korutinu
+            launch {
+                val fixedBiljka = withContext(Dispatchers.IO) {
+                    trefleDAO.fixData(novaBiljka)
+                }
+                biljkeData.dodajBiljku(fixedBiljka)
+                finish()
+            }
         }
     }
-
     private fun getProfilOkusa(profilOkusaLV: ListView): ProfilOkusaBiljke {
         val adapter = profilOkusaLV.adapter
         if (adapter is ArrayAdapter<*>) {
@@ -122,7 +135,6 @@ class NovaBiljkaActivity : AppCompatActivity() {
         }
         return ProfilOkusaBiljke.LJUTO
     }
-
     private fun getZemljisni(zemljisniTipLV: ListView): List<Zemljiste> {
         val odabraneVrijednosti = ArrayList<Zemljiste>()
         val adapter = zemljisniTipLV.adapter
@@ -144,7 +156,6 @@ class NovaBiljkaActivity : AppCompatActivity() {
         }
         return odabraneVrijednosti
     }
-
     private fun getKlimatski(klimatskiTipLV: ListView): List<KlimatskiTip> {
         val odabraneVrijednosti = ArrayList<KlimatskiTip>()
         val adapter = klimatskiTipLV.adapter
@@ -166,7 +177,6 @@ class NovaBiljkaActivity : AppCompatActivity() {
         }
         return odabraneVrijednosti
     }
-
     private fun getMedicinskaKorist(medicinskaKoristLV: ListView): List<MedicinskaKorist> {
         val odabraneVrijednosti = ArrayList<MedicinskaKorist>()
         val adapter = medicinskaKoristLV.adapter
@@ -188,7 +198,6 @@ class NovaBiljkaActivity : AppCompatActivity() {
         }
         return odabraneVrijednosti
     }
-
     private fun setupListViewAdapters() {
         val medicinskaKoristAdapter = ArrayAdapter(
             this,
@@ -221,7 +230,6 @@ class NovaBiljkaActivity : AppCompatActivity() {
         val jelaAdapter = ArrayAdapter(this, android.R.layout.simple_list_item_1, jelaList)
         jelaLV.adapter = jelaAdapter
     }
-
     private fun implementFunctionality() {
         jelaLV.setOnItemClickListener { parent, view, position, id ->
             jeloET.setText(jelaList[position])
@@ -267,12 +275,11 @@ class NovaBiljkaActivity : AppCompatActivity() {
             startActivityForResult(takePictureIntent, REQUEST_IMAGE_CAPTURE)
         }
     }
-
     private fun validateFields(): Boolean {
         var isValid = true
 
-        if (nazivET.text.length !in 2..20) {
-            nazivET.error = "Naziv mora biti između 2 i 20 znakova"
+        if (nazivET.text.length !in 2..40) {
+            nazivET.error = "Naziv mora biti između 2 i 40 znakova"
             isValid = false
         }
 
@@ -303,7 +310,6 @@ class NovaBiljkaActivity : AppCompatActivity() {
 
         return isValid
     }
-
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)

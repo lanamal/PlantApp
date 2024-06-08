@@ -8,7 +8,7 @@
         <item>Botanički</item>
     </string-array>
     <string-array name="boje">
-        <item>color</item>
+        <item>boja</item>
         <item>red</item>
         <item>blue</item>
         <item>yellow</item>

@@ -8,24 +8,55 @@
     android:background="#43A047"
     tools:context=".MainActivity">
 
+    <view
+        android:id="@+id/view"
+        class="androidx.viewpager.widget.ViewPager"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:visibility="invisible"
+        app:layout_constraintBottom_toTopOf="@+id/biljkeRV"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.0"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:visibility="invisible" />
+
     <Spinner
         android:id="@+id/modSpinner"
         android:layout_width="170dp"
         android:layout_height="38dp"
         android:layout_alignParentTop="true"
         android:layout_marginStart="4dp"
-        android:layout_marginTop="4dp"
+        android:layout_marginTop="10dp"
         android:layout_marginEnd="4dp"
         android:layout_marginBottom="4dp"
         android:background="#D6D4D4"
         android:entries="@array/modovi"
         android:prompt="@string/odaberi_mod"
-        app:layout_constraintBottom_toTopOf="@+id/biljkeRV"
+        app:layout_constraintBottom_toBottomOf="@+id/view"
         app:layout_constraintEnd_toStartOf="@+id/pretragaET"
-        app:layout_constraintHorizontal_bias="0.16"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintHorizontal_bias="0.0"
+        app:layout_constraintStart_toStartOf="@+id/view"
+        app:layout_constraintTop_toTopOf="@+id/view"
+        app:layout_constraintVertical_bias="0.31"
         tools:ignore="MissingConstraints" />
+
+    <EditText
+        android:id="@+id/pretragaET"
+        android:layout_width="0dp"
+        android:layout_height="38dp"
+        android:layout_marginStart="4dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginEnd="4dp"
+        android:layout_marginBottom="4dp"
+        android:background="#D6D4D4"
+        android:hint="Unesite rijec"
+        android:visibility="invisible"
+        app:layout_constraintBottom_toBottomOf="@+id/view"
+        app:layout_constraintEnd_toStartOf="@+id/resetBtn"
+        app:layout_constraintStart_toEndOf="@+id/modSpinner"
+        app:layout_constraintTop_toTopOf="@+id/view"
+        app:layout_constraintVertical_bias="0.37" />
 
     <Button
         android:id="@+id/resetBtn"
@@ -42,26 +73,39 @@
         android:textAppearance="@style/TextAppearance.AppCompat.Body2"
         android:textColor="#B7BFB7"
         app:cornerRadius="20dp"
-        app:layout_constraintBottom_toTopOf="@+id/biljkeRV"
-        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintBottom_toBottomOf="@+id/view"
+        app:layout_constraintEnd_toEndOf="@+id/view"
         app:layout_constraintHorizontal_bias="1.0"
         app:layout_constraintStart_toEndOf="@+id/pretragaET"
-        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintTop_toTopOf="@+id/view"
         app:layout_constraintVertical_bias="0.416"
         tools:ignore="MissingConstraints" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/biljkeRV"
         android:layout_width="403dp"
-        android:layout_height="580dp"
-        android:layout_below="@id/modSpinner"
+        android:layout_height="600dp"
+        android:layout_below="@+id/view"
         android:background="#43A047"
         android:clipToPadding="false"
         app:layout_constraintBottom_toTopOf="@+id/novaBiljkaBtn"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/modSpinner"
+        app:layout_constraintTop_toBottomOf="@+id/view"
         tools:ignore="MissingConstraints" />
+
+    <view
+        android:id="@+id/view2"
+        class="androidx.viewpager.widget.ViewPager"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:visibility="invisible"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.0"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/biljkeRV"
+        tools:visibility="invisible" />
 
     <Button
         android:id="@+id/novaBiljkaBtn"
@@ -78,10 +122,10 @@
         android:textAppearance="@style/TextAppearance.AppCompat.Body2"
         android:textColor="#B7BFB7"
         app:cornerRadius="20dp"
-        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintBottom_toBottomOf="@+id/view2"
         app:layout_constraintEnd_toStartOf="@+id/brzaPretraga"
         app:layout_constraintStart_toEndOf="@+id/bojaSPIN"
-        app:layout_constraintTop_toBottomOf="@+id/biljkeRV" />
+        app:layout_constraintTop_toTopOf="@+id/view2" />
 
     <Button
         android:id="@+id/brzaPretraga"
@@ -97,10 +141,10 @@
         android:textColor="#B7BFB7"
         android:visibility="invisible"
         app:cornerRadius="20dp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintBottom_toBottomOf="@+id/view2"
+        app:layout_constraintEnd_toEndOf="@+id/view2"
         app:layout_constraintStart_toEndOf="@+id/novaBiljkaBtn"
-        app:layout_constraintTop_toBottomOf="@+id/biljkeRV" />
+        app:layout_constraintTop_toTopOf="@+id/view2" />
 
     <Spinner
         android:id="@+id/bojaSPIN"
@@ -113,26 +157,9 @@
         android:background="#D6D4D4"
         android:entries="@array/boje"
         android:visibility="invisible"
-        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintBottom_toBottomOf="@+id/view2"
         app:layout_constraintEnd_toStartOf="@+id/novaBiljkaBtn"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/biljkeRV" />
-
-    <EditText
-        android:id="@+id/pretragaET"
-        android:layout_width="wrap_content"
-        android:layout_height="38dp"
-        android:layout_marginStart="4dp"
-        android:layout_marginTop="17dp"
-        android:layout_marginEnd="4dp"
-        android:layout_marginBottom="4dp"
-        android:background="#D6D4D4"
-        android:hint="Unesite rijec"
-        android:visibility="invisible"
-        app:layout_constraintBottom_toTopOf="@+id/biljkeRV"
-        app:layout_constraintEnd_toStartOf="@+id/resetBtn"
-        app:layout_constraintStart_toEndOf="@+id/modSpinner"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.0" />
+        app:layout_constraintStart_toStartOf="@+id/view2"
+        app:layout_constraintTop_toTopOf="@+id/view2" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

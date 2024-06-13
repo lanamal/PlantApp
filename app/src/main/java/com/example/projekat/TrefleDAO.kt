@@ -19,7 +19,7 @@ class TrefleDAO() {
     }
 
     private val retrofit: TApiService by lazy {
-        Retrofit.Builder().baseUrl("https://trefle.io/api/v1/")
+        Retrofit.Builder().baseUrl("http://trefle.io/api/v1/")
             .addConverterFactory(GsonConverterFactory.create())
             .build()
             .create(TApiService::class.java)

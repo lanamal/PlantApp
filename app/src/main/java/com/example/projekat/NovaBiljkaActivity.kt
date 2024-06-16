@@ -5,6 +5,7 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.os.Bundle
 import android.provider.MediaStore
+import android.util.Log
 import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.EditText
@@ -36,6 +37,9 @@ class NovaBiljkaActivity : AppCompatActivity(), CoroutineScope {
     private lateinit var biljkeData: BiljkeData
     private val jelaList = mutableListOf<String>()
     private lateinit var trefleDAO: TrefleDAO
+    private lateinit var slikaBiljke: Bitmap
+    private lateinit var biljkaDao: BiljkaDAO
+    private lateinit var databaseBiljke: BiljkaDatabase
 
     companion object {
         const val REQUEST_IMAGE_CAPTURE = 1
@@ -50,6 +54,8 @@ class NovaBiljkaActivity : AppCompatActivity(), CoroutineScope {
         setContentView(R.layout.activity_dodaj_biljku)
         biljkeData = BiljkeData.getInstance()
         trefleDAO = TrefleDAO(this)
+        databaseBiljke = BiljkaDatabase.getDatabase(this)
+        biljkaDao = databaseBiljke.biljkaDao()
 
         val uslikajBiljkuBtn: Button = findViewById(R.id.uslikajBiljkuBtn)
         uslikajBiljkuBtn.setOnClickListener {
@@ -95,21 +101,25 @@ class NovaBiljkaActivity : AppCompatActivity(), CoroutineScope {
             val selectedProfilOkusa = getProfilOkusa(profilOkusaLV)
 
             val novaBiljka = Biljka(
-                naziv,
-                porodica,
-                medicinskoUpozorenje,
-                selectedMedicinskaKorist,
-                selectedProfilOkusa,
-                jela,
-                selectedKlimatskiTip,
-                selectedZemljisniTip
+                naziv = naziv,
+                family = porodica,
+                medicinskoUpozorenje = medicinskoUpozorenje,
+                medicinskeKoristi = selectedMedicinskaKorist,
+                profilOkusa = selectedProfilOkusa,
+                jela = jela,
+                klimatskiTipovi = selectedKlimatskiTip,
+                zemljisniTipovi = selectedZemljisniTip,
+                onlineChecked = false
             )
-            //dodatak za korutinu
-            launch {
+            //korutina za dodavanje i spasavanje
+            CoroutineScope(Dispatchers.IO).launch {
                 val fixedBiljka = withContext(Dispatchers.IO) {
                     trefleDAO.fixData(novaBiljka)
                 }
-                biljkeData.dodajBiljku(fixedBiljka)
+                biljkaDao.saveBiljka(fixedBiljka)
+                if(::slikaBiljke.isInitialized){
+                    Log.d("NovaBiljkaActivity", "${biljkaDao.addImage(biljkaDao.getAllBiljkas().last().id, slikaBiljke)}")
+                }
                 finish()
             }
         }
@@ -314,9 +324,9 @@ class NovaBiljkaActivity : AppCompatActivity(), CoroutineScope {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode == REQUEST_IMAGE_CAPTURE && resultCode == RESULT_OK) {
-            val imageBitmap = data?.extras?.get("data") as Bitmap
+            slikaBiljke = data?.extras?.get("data") as Bitmap
             slikaIV = findViewById(R.id.slikaIV)
-            slikaIV.setImageBitmap(imageBitmap)
+            slikaIV.setImageBitmap(slikaBiljke)
         }
     }
 }

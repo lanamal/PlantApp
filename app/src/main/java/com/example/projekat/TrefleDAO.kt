@@ -13,9 +13,13 @@ import java.net.URL
 
 class TrefleDAO() {
     private lateinit var context: Context
+    private lateinit var biljkaDao: BiljkaDAO
+    private lateinit var databaseBiljke: BiljkaDatabase
 
     constructor(context: Context) : this() {
         this.context = context
+        databaseBiljke = BiljkaDatabase.getDatabase(context)
+        biljkaDao = databaseBiljke.biljkaDao()
     }
 
     private val retrofit: TApiService by lazy {
@@ -42,28 +46,39 @@ class TrefleDAO() {
         }
     }
 
-    suspend fun getImage(biljka: Biljka): Bitmap{
-        try {
-            val latinName = extractLatinName(biljka.naziv)
-            val plantResponse = trefleApi.pretraziBiljke(latinName, apiKey)
-
-            if (plantResponse.plant.image_url.isNotEmpty()) {
-                val imageUrl = plantResponse.plant.image_url
-                val imageUrlObj = URL(imageUrl)
-                val connection = withContext(Dispatchers.IO) {
-                    imageUrlObj.openConnection()
-                } as HttpURLConnection
-                connection.doInput = true
-                withContext(Dispatchers.IO) {
-                    connection.connect()
+    suspend fun getImage(biljka: Biljka): Bitmap {
+        return try {
+            //provjera da li vec postoji BiljkaBitmap za biljku
+            val existingBitmap = withContext(Dispatchers.IO) {
+                if (biljkaDao.existsBitmapByIdBiljka(biljka.id) == 1) {
+                    biljkaDao.getBitmapById(biljka.id)
+                } else {
+                    null
                 }
-                val inputStream = connection.inputStream
-                return BitmapFactory.decodeStream(inputStream)
+            }
+
+            if (existingBitmap != null) {
+                //ako da vrati bitmapu
+                existingBitmap
             } else {
-                return defaultBitmap
+                //ako ne trazi od servisa sliku
+                val latinName = extractLatinName(biljka.naziv)
+                val plantResponse = trefleApi.pretraziBiljke(latinName, apiKey)
+
+                if (plantResponse.plant.image_url.isNotEmpty()) {
+                    val imageUrl = URL(plantResponse.plant.image_url)
+                    val connection = imageUrl.openConnection() as HttpURLConnection
+                    connection.doInput = true
+                    connection.connect()
+                    BitmapFactory.decodeStream(connection.inputStream)
+                } else {
+                    // Ako nema slike vrati defaultnu bitmapu
+                    defaultBitmap
+                }
             }
         } catch (e: Exception) {
-            return defaultBitmap
+            Log.e("TrefleDAO", "Error: ${e.message}")
+            defaultBitmap
         }
     }
 
@@ -95,8 +110,8 @@ class TrefleDAO() {
             val plantResponse = trefleApi.pretraziBiljke(latinName, apiKey)
             if (plantResponse.plant.image_url.isNotEmpty()){
                 val plantDetails = plantResponse.plant
-                if (biljka.porodica != plantDetails.family.name){
-                    biljka.porodica = plantDetails.family.name
+                if (biljka.family != plantDetails.family.name){
+                    biljka.family = plantDetails.family.name
                 }else {
                     Log.e("TrefleDAO","porodica: " + plantDetails.family.name)
                 }
@@ -125,7 +140,7 @@ class TrefleDAO() {
             }
             return biljka
         } catch (e: Exception){
-            Log.e("TrefleDAO klasa", "Izuzetak: ${e.message}")
+            Log.e("TrefleDAO klasa", "Error: ${e.message}")
             return biljka
         }
     }
@@ -148,7 +163,7 @@ class TrefleDAO() {
                                 biljke.add(
                                     Biljka(
                                         naziv = "${plantDetail.plant.common_name} (${plantDetail.plant.scientific_name})",
-                                        porodica = plantDetail.plant.family.name,
+                                        family = plantDetail.plant.family.name,
                                         medicinskoUpozorenje = "",
                                         medicinskeKoristi = emptyList(),
                                         profilOkusa = ProfilOkusaBiljke.AROMATICNO,

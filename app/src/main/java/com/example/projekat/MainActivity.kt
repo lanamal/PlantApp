@@ -2,6 +2,7 @@ package com.example.projekat
 
 import android.content.Intent
 import android.os.Bundle
+import android.util.Log
 import android.view.View
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
@@ -32,6 +33,8 @@ class MainActivity : AppCompatActivity(), CoroutineScope {
     private lateinit var bojaSPIN: Spinner
     private lateinit var brzaPretraga: Button
     private lateinit var odabranaBoja: String
+    private lateinit var database: BiljkaDatabase
+    private lateinit var biljkaDAO: BiljkaDAO
 
     private val job = Job()
     override val coroutineContext: CoroutineContext
@@ -48,7 +51,20 @@ class MainActivity : AppCompatActivity(), CoroutineScope {
         bojaSPIN = findViewById(R.id.bojaSPIN)
         brzaPretraga = findViewById(R.id.brzaPretraga)
 
-        originalBiljke = biljkeData.dobaviBiljke()
+        database = BiljkaDatabase.getDatabase(this@MainActivity)
+        biljkaDAO = database.biljkaDao()
+
+        //dodavanje korutine
+        CoroutineScope(Dispatchers.IO).launch {
+            val biljkaCount = biljkaDAO.getBiljkaCount()
+            if (biljkaCount == 0) {
+                biljkaDAO.insertAll(BiljkeData.dobaviBiljke())
+                Log.d("BiljkeStaticData", "Baza je inicijalizirana s pocetnim podacima.")
+            } else {
+                Log.d("BiljkeStaticData", "Baza vec sadrzi podatke.")
+            }
+            originalBiljke = biljkaDAO.getAllBiljkas()
+        }
 
         adapterBotanicki = BiljkaAdapterBotanicki(originalBiljke, trefleDAO)
         adapterKuharski = BiljkaAdapterKuharski(originalBiljke, trefleDAO)
@@ -117,10 +133,20 @@ class MainActivity : AppCompatActivity(), CoroutineScope {
 
         val resetBtn: Button = findViewById(R.id.resetBtn)
         resetBtn.setOnClickListener {
-            originalBiljke = biljkeData.dobaviBiljke()
-            filtriraneBiljke = originalBiljke.toList()
-            spinner.setSelection(0)
+            //dodavanje korutine
+            CoroutineScope(Dispatchers.IO).launch {
+                val biljkaCount = biljkaDAO.getBiljkaCount()
+                if (biljkaCount == 0) {
+                    biljkaDAO.insertAll(BiljkeData.dobaviBiljke())
+                    Log.d("BiljkeStaticData", "Baza je inicijalizirana s pocetnim podacima.")
+                } else {
+                    Log.d("BiljkeStaticData", "Baza vec sadrzi podatke.")
+                }
+                originalBiljke = biljkaDAO.getAllBiljkas()
+                filtriraneBiljke = originalBiljke.toList()
+            }
             refreshRecyclerView()
+            spinner.setSelection(0)
         }
 
         val novaBiljkaBtn: Button = findViewById(R.id.novaBiljkaBtn)
@@ -172,7 +198,7 @@ class MainActivity : AppCompatActivity(), CoroutineScope {
                 originalBiljke.filter { it.profilOkusa == biljka.profilOkusa || it.jela.intersect(biljka.jela).isNotEmpty() }
             }
             "Botanički" -> {
-                originalBiljke.filter { it.porodica == biljka.porodica && it.klimatskiTipovi.intersect(biljka.klimatskiTipovi).isNotEmpty() && it.zemljisniTipovi.intersect(biljka.zemljisniTipovi).isNotEmpty() }
+                originalBiljke.filter { it.family == biljka.family && it.klimatskiTipovi.intersect(biljka.klimatskiTipovi).isNotEmpty() && it.zemljisniTipovi.intersect(biljka.zemljisniTipovi).isNotEmpty() }
             }
             else -> originalBiljke
         }
@@ -191,9 +217,22 @@ class MainActivity : AppCompatActivity(), CoroutineScope {
     }
     override fun onResume() {
         super.onResume()
-        originalBiljke = biljkeData.dobaviBiljke()
-        filtriraneBiljke = originalBiljke.toList()
-        refreshRecyclerView()
+        //dodavanje korutine
+        CoroutineScope(Dispatchers.IO).launch {
+            val biljkaCount = biljkaDAO.getBiljkaCount()
+            if (biljkaCount == 0) {
+                biljkaDAO.insertAll(BiljkeData.dobaviBiljke())
+                Log.d("BiljkeStaticData", "Baza je inicijalizirana s pocetnim podacima.")
+            } else {
+                Log.d("BiljkeStaticData", "Baza vec sadrzi podatke.")
+            }
+            originalBiljke = biljkaDAO.getAllBiljkas()
+            filtriraneBiljke = originalBiljke.toList()
+
+            withContext(Dispatchers.Main) {
+                refreshRecyclerView()
+            }
+        }
     }
     private fun resetBotanickiUnos() {
         pretragaET.text.clear()

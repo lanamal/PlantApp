@@ -6,7 +6,6 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
-import com.bumptech.glide.Glide
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -49,18 +48,13 @@ class BiljkaAdapterBotanicki(var biljke: List<Biljka>, private val trefleDAO: Tr
         @SuppressLint("DiscouragedApi")
         fun bind(biljka: Biljka) {
             nazivItem.text = biljka.naziv
-            porodicaItem.text = biljka.porodica
+            porodicaItem.text = biljka.family
+            //bez glide sada
             launch {
                 val bitmap = withContext(Dispatchers.IO) {
                     trefleDAO.getImage(biljka)
                 }
-                withContext(Dispatchers.Main) {
-                    Glide.with(itemView.context)
-                        .load(bitmap)
-                        .centerCrop()
-                        .placeholder(R.drawable.biljke)
-                        .into(slikaItem)
-                }
+                slikaItem.setImageBitmap(bitmap)
             }
             klimatskiTipItem.text = biljka.klimatskiTipovi.firstOrNull()?.opis ?: ""
             zemljisniTipItem.text = biljka.zemljisniTipovi.firstOrNull()?.naziv ?: ""

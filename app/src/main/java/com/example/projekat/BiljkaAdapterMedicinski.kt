@@ -6,7 +6,6 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
-import com.bumptech.glide.Glide
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -50,17 +49,12 @@ class BiljkaAdapterMedicinski(var biljke: List<Biljka>, private val trefleDAO: T
         fun bind(biljka: Biljka) {
             nazivItem.text = biljka.naziv
             upozorenjeItem.text = biljka.medicinskoUpozorenje
+            //bez glide sada
             launch {
                 val bitmap = withContext(Dispatchers.IO) {
                     trefleDAO.getImage(biljka)
                 }
-                withContext(Dispatchers.Main) {
-                    Glide.with(itemView.context)
-                        .load(bitmap)
-                        .centerCrop()
-                        .placeholder(R.drawable.biljke)
-                        .into(slikaItem)
-                }
+                slikaItem.setImageBitmap(bitmap)
             }
             korist1Item.text = (biljka.medicinskeKoristi.getOrNull(0) ?: "").toString()
             korist2Item.text = (biljka.medicinskeKoristi.getOrNull(1) ?: "").toString()

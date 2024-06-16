@@ -2,23 +2,19 @@
 <project version="4">
   <component name="deploymentTargetDropDown">
     <value>
-      <entry key="MainActivity">
-        <State>
-          <targetSelectedWithDropDown>
-            <Target>
-              <type value="QUICK_BOOT_TARGET" />
-              <deviceKey>
-                <Key>
-                  <type value="VIRTUAL_DEVICE_PATH" />
-                  <value value="C:\Users\Lana\.android\avd\Pixel_5_API_30.avd" />
-                </Key>
-              </deviceKey>
-            </Target>
-          </targetSelectedWithDropDown>
-          <timeTargetWasSelectedWithDropDown value="2024-04-15T19:26:45.044395400Z" />
-        </State>
+      <entry key="BiljkeDB4test">
+        <State />
       </entry>
-      <entry key="TestS1">
+      <entry key="a2_tableBiljkaBitmapHasAllColumns()">
+        <State />
+      </entry>
+      <entry key="a3_insertZaistaUpisaoUBazu()">
+        <State />
+      </entry>
+      <entry key="a4_dodajJosJednuBiljkuIGetAllBiljkas()">
+        <State />
+      </entry>
+      <entry key="a7_deleteAllAndCheckIfItsEmpty()">
         <State />
       </entry>
       <entry key="app">
@@ -34,7 +30,7 @@
               </deviceKey>
             </Target>
           </targetSelectedWithDropDown>
-          <timeTargetWasSelectedWithDropDown value="2024-05-02T09:21:13.416728300Z" />
+          <timeTargetWasSelectedWithDropDown value="2024-06-16T14:53:16.634551900Z" />
         </State>
       </entry>
     </value>
